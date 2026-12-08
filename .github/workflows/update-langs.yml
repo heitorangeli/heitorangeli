@@ -1,24 +1,53 @@
-name: Update Top Languages SVG
+name: Generate Readme Stats SVG
 
 on:
   schedule:
-    - cron: '0 0 * * *' # Atualiza automaticamente todo dia à meia-noite (UTC)
-  workflow_dispatch: # Permite rodar manualmente pela aba Actions
+    - cron: '0 */12 * * *' # A cada 12 horas
+  workflow_dispatch:
 
 permissions:
-  contents: write # Necessário para a Action salvar o SVG no repositório
+  contents: write
 
 jobs:
-  generate-svg:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Generate Top Languages Card
-        uses: vn7n24fzkq/github-profile-summary-cards@release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          USERNAME: ${{ github.repository_owner }}
-          COMMIT_MESSAGE: "chore: update top languages svg"
+          node-version: '20'
+
+      - name: Clone & Generate Top Langs SVG
+        env:
+          PAT_1: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --depth 1 https://github.com/anuraghazra/github-readme-stats.git /tmp/grs
+          cd /tmp/grs
+          npm ci --omit=dev
+          mkdir -p "$GITHUB_WORKSPACE/assets"
+          node -e '
+            import("./src/cards/top-languages.js").then(async ({ renderTopLanguages }) => {
+              import("./src/fetchers/top-languages.js").then(async ({ fetchTopLanguages }) => {
+                const topLangs = await fetchTopLanguages("heitorangeli", []);
+                const svg = renderTopLanguages(topLangs, {
+                  layout: "compact",
+                  card_width: 1030,
+                  theme: "dark",
+                  bg_color: "0d1117",
+                  title_color: "2f81f7",
+                  text_color: "c9d1d9",
+                  border_color: "30363d"
+                });
+                require("fs").writeFileSync(process.env.GITHUB_WORKSPACE + "/assets/top-langs.svg", svg);
+              });
+            });
+          '
+
+      - name: Commit SVG
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/top-langs.svg
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update top-langs.svg" && git push)
