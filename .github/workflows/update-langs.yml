@@ -1,0 +1,24 @@
+name: Update Top Languages SVG
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Atualiza automaticamente todo dia à meia-noite (UTC)
+  workflow_dispatch: # Permite rodar manualmente pela aba Actions
+
+permissions:
+  contents: write # Necessário para a Action salvar o SVG no repositório
+
+jobs:
+  generate-svg:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Top Languages Card
+        uses: vn7n24fzkq/github-profile-summary-cards@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          USERNAME: ${{ github.repository_owner }}
+          COMMIT_MESSAGE: "chore: update top languages svg"
