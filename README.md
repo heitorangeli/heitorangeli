@@ -18,7 +18,8 @@
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" height="42" alt="C++" />
 </div>
 <div align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=heitorangeli&layout=compact&card_width=1030&theme=dark&bg_color=0d1117&title_color=2f81f7&text_color=c9d1d9&border_color=30363d" alt="Most Used Languages" />
+  
+![Languages](https://raw.githubusercontent.com/heitorangeli/heitorangeli/output/github-languages.svg)
 </div>
 <div align="center">
   <img src="https://raw.githubusercontent.com/heitorangeli/heitorangeli/output/github-snake-dark.svg" alt="Snake animation" />
